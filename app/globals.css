@@ -26,6 +26,15 @@ body {
   cursor: pointer;
 }
 
+.scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+    display: none;
+}
+
 /* CSS */
 /* Hide the scrollbar track */
 ::-webkit-scrollbar {
@@ -175,3 +184,269 @@ body {
     animation: var(--animate-fifth);
   }
 }
+
+
+
+
+:root {
+  --reel-w: min(50vw, 66vh);
+  --reel-gap: clamp(40px, 7vw, 134px);
+  --info-w: min(36vw, 700px);
+
+  /* centers card + gap + text, so left and right margins are equal */
+  --reel-left: calc((100vw - var(--reel-w) - var(--reel-gap) - var(--info-w)) / 2);
+}
+
+.reel-info {
+  position: fixed;
+  z-index: 20;
+  top: 50%;
+  transform: translateY(-50%);
+  left: calc(var(--reel-left) + var(--reel-w) + var(--reel-gap));
+  width: var(--info-w);
+  right: auto;
+  max-width: none;
+}
+
+.reel-info-inner {
+  animation: infoIn 400ms ease both;
+}
+
+@keyframes infoIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.reel-title {
+  font-size: clamp(32px, 3.6vw, 60px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+}
+
+/* big outlined number on the far right */
+.reel-ghost {
+  position: fixed;
+  z-index: 12;
+  right: clamp(16px, 3vw, 48px);
+  bottom: 4vh;
+  font-size: clamp(160px, 24vw, 380px);
+  font-weight: 600;
+  line-height: 0.8;
+  letter-spacing: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.12);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* vertical progress rail */
+.reel-rail {
+  position: fixed;
+  z-index: 20;
+  right: clamp(16px, 2.5vw, 40px);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 14px;
+}
+.reel-tick {
+  height: 13px;     /* 1px line + 6px padding top and bottom */
+  width: 14px;
+  background: rgba(255, 255, 255, 0.35);
+  transition: width 250ms ease, background 250ms ease;
+  cursor: pointer;
+  padding: 6px 0;
+  background-clip: content-box;
+}
+
+.reel-tick.active {
+  width: 40px;
+  background-color: #fff;
+}
+
+@media (max-width: 768px) {
+  .reel-info {
+    left: 8vw;
+    right: 8vw;
+    max-width: none;
+    top: auto;
+    bottom: 5vh;
+    transform: none;
+  }
+  .reel-ghost,
+  .reel-rail { display: none; }
+}
+
+.reel-item {
+  --d: 1;
+  --s: 1;
+  --y: 0px;
+  position: absolute;
+  left: var(--reel-left);
+  top: 50%;
+  width: var(--reel-w);
+  aspect-ratio: 4 / 3;
+  isolation: isolate;
+  background: #000;
+  overflow: hidden;
+  cursor: grab;
+  transform: translateY(-50%) translateY(var(--y)) scale(calc(1 - var(--d) * 0.14));
+  filter: blur(calc(var(--d) * var(--d) * 10px));
+  opacity: calc(1 - var(--d) * 0.55);
+  will-change: transform, filter, opacity;
+}
+.reel-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  user-select: none;
+}
+.reel-r { filter: url(#ch-r); transform: translateX(calc(var(--s) * var(--d) * 18px)); }
+.reel-g { filter: url(#ch-g); }
+.reel-b { filter: url(#ch-b); transform: translateX(calc(var(--s) * var(--d) * -18px)); }
+
+@media (max-width: 768px) {
+  .reel-info {
+    left: 8vw;
+    right: 8vw;
+    width: auto;
+    top: auto;
+    bottom: 5vh;
+    transform: none;
+  }
+}
+
+.reel-r { filter: url(#ch-r); transform: translateX(calc(var(--s) * var(--d) * 18px)); }
+.reel-g { filter: url(#ch-g); }
+.reel-b { filter: url(#ch-b); transform: translateX(calc(var(--s) * var(--d) * -18px)); }
+
+@media (max-width: 768px) {
+  :root {
+    --reel-w: min(84vw, 46dvh);   /* keeps the card from getting too tall on short phones */
+    --reel-left: calc((100vw - var(--reel-w)) / 2);   /* card centered */
+  }
+
+  /* card sits in the upper part, leaving the lower half for details */
+  .reel-item {
+    top: 30dvh;
+  }
+
+  /* details: full width at the bottom, on a dark fade so the blurred neighbour card never hurts readability */
+  .reel-info {
+    left: 0;
+    right: 0;
+    width: auto;
+    max-width: none;
+    top: auto;
+    bottom: 0;
+    transform: none;
+    padding: 56px 8vw calc(64px + env(safe-area-inset-bottom)) 8vw;
+    background: linear-gradient(to top, #000 55%, rgba(0, 0, 0, 0));
+  }
+
+  .reel-info-inner {
+    gap: 14px;
+  }
+
+  .reel-title {
+    font-size: 34px;
+  }
+
+  .reel-info p {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  /* ghost number off, the rail becomes a row of dots at the bottom */
+  .reel-ghost {
+    display: none;
+  }
+
+  .reel-rail {
+    top: auto;
+    right: auto;
+    left: 50%;
+    bottom: calc(18px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .reel-tick {
+    width: 18px;
+    height: 22px;     /* 2px line + 10px padding top and bottom = easy to tap */
+    padding: 10px 0;
+  }
+
+  .reel-tick.active {
+    width: 38px;
+  }
+}
+
+/* hide the native cursor on mouse devices only */
+@media (hover: hover) and (pointer: fine) {
+  main, main * { cursor: none !important; }
+}
+
+.cursor-shape,
+.cursor-tag {
+  position: fixed;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* the block: the tip is the top-left corner (the mouse position), the top edge slopes down to the right */
+.cursor-shape {
+  z-index: 100;
+  width: 14px;
+  height: 24px;
+  background: #fff;
+  clip-path: polygon(0 0, 100% 38%, 100% 100%, 0 100%);
+  mix-blend-mode: difference;   /* white on dark, black on light, contrasting tint on color */
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.cursor-tag {
+  z-index: 101;
+}
+
+.cursor-label {
+  position: absolute;
+  left: 22px;
+  top: 28px;
+  white-space: nowrap;
+  padding: 10px 14px;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: #ff0000;
+  background: #000;
+  border: none;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+.cursor-label.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (hover: none) {
+  .cursor-shape,
+  .cursor-tag { display: none; }
+}
+
+
+
+
+

@@ -1,0 +1,53 @@
+[
+    {
+    "id": 1,
+    "title": "TELKOM INFRA",
+    "category": "WEBSITE",
+    "type": "UI/UX DESIGN",
+    "description": "An exploration of visual storytelling.",
+    "image": "/assets/projects/default.jpeg",
+    "year": "2025",
+    "url": "google.com"
+  },
+  {
+    "id": 2,
+    "title": "TYS CONSULTANT",
+    "category": "WEBSITE",
+    "type": "FRONTEND DEVELOPER",
+    "description": "An exploration of visual storytelling.",
+    "image": "/assets/projects/default.jpeg",
+    "year": "2025",
+    "url": "google.com"
+  },
+  {
+    "id": 3,
+    "title": "QUN FILMS",
+    "category": "WEBSITE",
+    "type": "FULLSTACK DEVELOPER",
+    "description": "An exploration of visual storytelling.",
+    "image": "/assets/projects/default.jpeg",
+    "year": "2025",
+    "url": "google.com"
+  },
+    {
+    "id": 4,
+    "title": "CBL ERP",
+    "category": "WEBSITE",
+    "type": "FRONTEND DEVELOPER",
+    "description": "An exploration of visual storytelling.",
+    "image": "/assets/projects/default.jpeg",
+    "year": "2025",
+    "url": "google.com"
+  },
+  {
+    "id": 5,
+    "title": "UPTD SPTH WEBGIS",
+    "category": "WEBSITE",
+    "type": "FULLSTACK DEVELOPER",
+    "description": "An exploration of visual storytelling.",
+    "image": "/assets/projects/default.jpeg",
+    "year": "2025",
+    "url": "google.com"
+  }
+    
+]

@@ -1,228 +1,222 @@
 'use client'
-import React, { useState, useEffect } from 'react'
-import { ReactLenis, useLenis } from 'lenis/react'
-import { motion } from "motion/react";
-import { AuroraBackground } from "@/app/components/ui/aurora-background";
-import { BackgroundGradientAnimation } from "@/app/components/ui/background-gradient-animation"
-import { TextHoverEffect } from "@/app/components/ui/text-hover-effect";
-import { Parallax } from 'react-parallax';
-import { LampContainer } from '@/app/components/ui/lamp';
-import Portocard from '../components/ui/portocard';
-import Contacts from '../contacts/page';
 
-function HomePage() {
+import { useRef, useEffect } from 'react'
+import { BackgroundGradientAnimation } from '@/app/components/ui/background-gradient-animation'
+import { CARDS } from '@/app/components/ui/cards'
+import Cursor from '@/app/components/ui/Cursor'
 
-    const [hovered, setHovered] = useState(0);
-    const [scrollY, setScrollY] = useState(0);
+const EASE_MS = 120      // lower = snappier
+const TAP_PX = 6         // movement below this counts as a tap
+const CARD_W = 0.92      // card width, fraction of window width
+const CARD_H = 0.86      // card height, fraction of window height
+const GAP_VH = 0.03      // space between cards, fraction of window height
+const N = CARDS.length
+const mod = (a: number, b: number) => ((a % b) + b) % b
+
+export default function HomePage() {
+    const itemRefs = useRef<(HTMLDivElement | null)[]>([])
+    const state = useRef({ pos: 0, target: 0, dragging: false })
+    const stepRef = useRef(400)
+    const dragInfo = useRef({ startY: 0, startPos: 0, lastY: 0, lastT: 0, vel: 0, moved: 0 })
+
+    const goBy = (dir: number) => {
+        const s = state.current
+        s.target = Math.round(s.target) + dir
+    }
+
+    const goTo = (index: number) => {
+        const s = state.current
+        const base = Math.round(s.target)
+        let diff = index - mod(base, N)
+        if (diff > N / 2) diff -= N
+        if (diff < -N / 2) diff += N
+        s.target = base + diff
+    }
 
     useEffect(() => {
-        const handleScroll = () => {
-            setScrollY(window.scrollY);
-        };
+        const s = state.current
+        let raf = 0
+        let last = performance.now()
+        let lastPos = NaN
 
-        window.addEventListener("scroll", handleScroll);
+        const render = (pos: number) => {
+            const step = window.innerHeight * (CARD_H + GAP_VH)
+            stepRef.current = step
 
-        // Cleanup
+            for (let i = 0; i < N; i++) {
+                const el = itemRefs.current[i]
+                if (!el) continue
+
+                const off = mod(i - pos + N / 2, N) - N / 2
+                const d = Math.min(Math.abs(off), 1)
+
+                el.style.transform = `translate3d(-50%, calc(-50% + ${off * step}px), 0) scale(${1 - d * 0.06})`
+                el.style.opacity = String(1 - d * 0.55)
+                el.style.visibility = Math.abs(off) > 1.7 ? 'hidden' : 'visible'
+            }
+        }
+
+        const tick = (now: number) => {
+            const dt = Math.min(now - last, 50)
+            last = now
+
+            if (!s.dragging) {
+                const diff = s.target - s.pos
+                if (Math.abs(diff) < 0.0005) s.pos = s.target
+                else s.pos += diff * (1 - Math.exp(-dt / EASE_MS))
+            }
+
+            if (s.pos !== lastPos) {
+                lastPos = s.pos
+                render(s.pos)
+            }
+            raf = requestAnimationFrame(tick)
+        }
+        raf = requestAnimationFrame(tick)
+
+        const onResize = () => { lastPos = NaN }
+        window.addEventListener('resize', onResize)
+
+        // wheel: one gesture = one card
+        let lastTrigger = 0
+        let lastEvt = 0
+        let prevAbs = 0
+
+        const onWheel = (e: WheelEvent) => {
+            e.preventDefault()
+            if (s.dragging) return
+
+            const now = performance.now()
+            const abs = Math.abs(e.deltaY)
+            const gap = now - lastEvt
+            lastEvt = now
+
+            const newGesture = gap > 140 || (abs > prevAbs * 1.8 && abs > 30)
+            const steadyNotches = now - lastTrigger > 450 && abs >= prevAbs * 0.98
+            prevAbs = abs
+
+            if (abs < 3) return
+
+            if ((newGesture && now - lastTrigger > 220) || steadyNotches) {
+                lastTrigger = now
+                goBy(e.deltaY > 0 ? 1 : -1)
+            }
+        }
+        window.addEventListener('wheel', onWheel, { passive: false })
+
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key === 'ArrowDown' || e.key === 'PageDown') goBy(1)
+            if (e.key === 'ArrowUp' || e.key === 'PageUp') goBy(-1)
+        }
+        window.addEventListener('keydown', onKey)
+
         return () => {
-            window.removeEventListener("scroll", handleScroll);
-        };
-    }, []);
+            cancelAnimationFrame(raf)
+            window.removeEventListener('resize', onResize)
+            window.removeEventListener('wheel', onWheel)
+            window.removeEventListener('keydown', onKey)
+        }
+    }, [])
+
+    // drag / swipe / tap
+    const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+        if ((e.target as HTMLElement).closest('a, button, input, textarea, [data-no-drag]')) return
+
+        const s = state.current
+        s.dragging = true
+        s.target = s.pos
+        dragInfo.current = {
+            startY: e.clientY,
+            startPos: s.pos,
+            lastY: e.clientY,
+            lastT: performance.now(),
+            vel: 0,
+            moved: 0,
+        }
+        e.currentTarget.setPointerCapture(e.pointerId)
+    }
+
+    const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+        const s = state.current
+        if (!s.dragging) return
+
+        const di = dragInfo.current
+        const step = stepRef.current
+        const now = performance.now()
+
+        s.pos = di.startPos - (e.clientY - di.startY) / step
+        s.target = s.pos
+        di.moved = Math.max(di.moved, Math.abs(e.clientY - di.startY))
+
+        const dt = now - di.lastT
+        if (dt > 0) di.vel = -(e.clientY - di.lastY) / step / dt
+        di.lastY = e.clientY
+        di.lastT = now
+    }
+
+    const onPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+        const s = state.current
+        if (!s.dragging) return
+        s.dragging = false
+
+        const di = dragInfo.current
+
+        if (di.moved < TAP_PX) {
+            const hit = document
+                .elementFromPoint(e.clientX, e.clientY)
+                ?.closest('[data-index]') as HTMLElement | null
+            s.target = Math.round(s.pos)
+            if (hit) goTo(Number(hit.dataset.index))
+            return
+        }
+
+        s.target = Math.round(s.pos + di.vel * 160)
+    }
 
     return (
-        <ReactLenis root>
+        <main className="fixed inset-0 overflow-hidden bg-black text-white">
+            {/* BACKGROUND */}
+             <Cursor />
+            <div className="fixed inset-0 z-0 pointer-events-none">
+                <BackgroundGradientAnimation
+                    gradientBackgroundStart="rgb(0, 0, 0)"
+                    gradientBackgroundEnd="rgb(0, 0, 0)"
+                    firstColor="255, 0, 0"
+                    secondColor="220, 20, 60"
+                    thirdColor="255, 69, 0"
+                    fourthColor="178, 34, 34"
+                    fifthColor="255, 99, 71"
+                    pointerColor="255, 0, 0"
+                />
+            </div>
 
-
-            <div className="">
-                <div className='absolute'>
-
-                    <BackgroundGradientAnimation
-                        gradientBackgroundStart="rgb(0, 0, 0)"
-                        gradientBackgroundEnd="rgb(0, 0, 0)"
-                        firstColor="255, 0, 0"
-                        secondColor="220, 20, 60"
-                        thirdColor="255, 69, 0"
-                        fourthColor="178, 34, 34"
-                        fifthColor="255, 99, 71"
-                        pointerColor="255, 0, 0"
+            {/* CARD CAROUSEL */}
+            <div
+                onPointerDown={onPointerDown}
+                onPointerMove={onPointerMove}
+                onPointerUp={onPointerUp}
+                onPointerCancel={onPointerUp}
+                style={{ touchAction: 'none' }}
+                className="fixed inset-0 z-10 select-none overflow-hidden"
+            >
+                {CARDS.map((card, i) => (
+                    <div
+                        key={i}
+                        data-index={i}
+                        ref={(el) => { itemRefs.current[i] = el }}
+                        style={{
+                            position: 'absolute',
+                            left: '50%',
+                            top: '50%',
+                            width: `${CARD_W * 100}vw`,
+                            height: `${CARD_H * 100}vh`,
+                            willChange: 'transform, opacity',
+                        }}
                     >
-
-                    </BackgroundGradientAnimation>
-                    <div className='bg-white h-[1px] w-full'></div>
-                    <div className='h-screen bg-black'>
-                        <div className=' h-full flex flex-col justify-center'>
-                            <div className=' md:px-12 px-2 flex md:flex-row flex-col md:gap-0 gap-5 items-center'>
-                                <div className='md:w-[50%] w-full'>
-                                    <div className='flex flex-col text-xl text-white'>
-                                        <a
-                                            onMouseEnter={() => setHovered(1)}
-                                            onMouseLeave={() => setHovered(0)}
-                                            href="/"
-                                        >
-                                            <div className="relative w-full">
-                                                {/* Background layer */}
-                                                <div className={`absolute inset-0  z-0  py-3 duration-300 ${hovered === 1 ? 'bg-white w-full' : 'w-0'}`} />
-
-                                                {/* Text layer */}
-                                                <div className="relative z-10 md:px-4 px-2 py-2 border-white  border-t">
-                                                    <p className={`${hovered === 1 ? `text-black` : `text-white`}`}>UI / UX DESIGNER</p>
-                                                </div>
-                                            </div>
-                                        </a>
-
-                                        <a
-                                            onMouseEnter={() => setHovered(2)}
-                                            onMouseLeave={() => setHovered(0)}
-                                            href="/"
-                                        >
-                                            <div className="relative w-full">
-                                                {/* Background layer */}
-                                                <div className={`absolute inset-0  z-0  py-3 duration-300 ${hovered === 2 ? 'bg-white w-full' : 'w-0'}`} />
-
-                                                {/* Text layer */}
-                                                <div className="relative z-10 md:px-4 px-2 py-2 border-white  border-t">
-                                                    <p className={`${hovered === 2 ? `text-black` : `text-white`}`}>GRAPHIC DESIGNER</p>
-                                                </div>
-                                            </div>
-                                        </a>
-                                        <a
-                                            onMouseEnter={() => setHovered(3)}
-                                            onMouseLeave={() => setHovered(0)}
-                                            href="/"
-                                        >
-                                            <div className="relative w-full">
-                                                {/* Background layer */}
-                                                <div className={`absolute inset-0  z-0  py-3 duration-300 ${hovered === 3 ? 'bg-white w-full' : 'w-0'}`} />
-
-                                                {/* Text layer */}
-                                                <div className="relative z-10 md:px-4 px-2 py-2 border-white  border-t">
-                                                    <p className={`${hovered === 3 ? `text-black` : `text-white`}`}>WEBSITE DEVELOPER</p>
-                                                </div>
-                                            </div>
-                                        </a>
-                                        <a
-                                            onMouseEnter={() => setHovered(4)}
-                                            onMouseLeave={() => setHovered(0)}
-                                            href="/"
-                                        >
-                                            <div className="relative w-full">
-                                                {/* Background layer */}
-                                                <div className={`absolute inset-0  z-0  py-3 duration-300 ${hovered === 4 ? 'bg-white w-full' : 'w-0'}`} />
-
-                                                {/* Text layer */}
-                                                <div className="relative z-10 md:px-4 px-2 py-2 border-white  border-t">
-                                                    <p className={`${hovered === 4 ? `text-black` : `text-white`}`}>3D AND ANIMATIONS</p>
-                                                </div>
-                                            </div>
-                                        </a>
-                                        <a
-                                            onMouseEnter={() => setHovered(5)}
-                                            onMouseLeave={() => setHovered(0)}
-                                            href="/"
-                                        >
-                                            <div className="relative w-full">
-                                                {/* Background layer */}
-                                                <div className={`absolute inset-0  z-0  py-3 duration-300 ${hovered === 5 ? 'bg-white w-full' : 'w-0'}`} />
-
-                                                {/* Text layer */}
-                                                <div className="relative z-10 md:px-4 px-2 py-2 border-white  border-y">
-                                                    <p className={`${hovered === 5 ? `text-black` : `text-white`}`}>FILMMAKING</p>
-                                                </div>
-                                            </div>
-                                        </a>
-                                    </div>
-                                </div>
-                                <div className='md:w-[50%] w-full md:ps-10 p-0 '>
-                                    <div className='w-full md:h-[70vh] h-[50vh]  flex gap-1'>
-                                        <div className='w-full h-full flex flex-col gap-1'>
-                                            <div className='w-full h-[40%] bg-red-400'>
-                                                <img
-                                                    src="DSC07040.webp"
-                                                    alt="d"
-                                                    className="w-full h-full object-cover"
-                                                />
-                                            </div>
-                                            <div className='w-full h-[60%]  bg-red-200'>
-                                                <img
-                                                    src="DSC07054.webp"
-                                                    alt="d"
-                                                    className="w-full h-full object-cover"
-                                                />
-                                            </div>
-                                        </div>
-                                        <div className='w-full h-full flex flex-col gap-1'>
-                                            <div className='w-full h-[70%] bg-red-400'>
-                                                <img
-                                                    src="DSC07048.webp"
-                                                    alt="d"
-                                                    className="w-full h-full object-cover"
-                                                />
-                                            </div>
-                                            <div className='w-full h-[30%]  bg-red-200'>
-                                                <img
-                                                    src="DSC07042.webp"
-                                                    alt="d"
-                                                    className="w-full h-full object-cover"
-                                                />
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                        {card}
                     </div>
-                    <div className="flex flex-col gap-32 bg-black">
-                        <div className='w-full  bg-black md:px-12 px-2 '>
-                            <div className='flex justify-end w-full pb-5'>
-                                <h1 className='boldonse-regular text-white text-xl  md:text-5xl '>HIGHLIGHTED WORKS</h1>
-                            </div>
-                            <div className=' w-full grid md:grid-cols-3 grid-cols-1 gap-5'>
-                                <Portocard img='/assets/dw.webp' title='QUN FILMS WEBSITE' roles={<><p className='font-thin'>WEB DEVELOPER</p></>} />
-                                <Portocard img='/assets/dw.webp' title='SAPTALOKA DIGITAL WEBSITE' roles={<><p className='font-thin'>UI/UX DESIGNER</p></>} />
-                                <Portocard img='/assets/dw.webp' title='PT. TELKOM INFRA ERP' roles={<><p className='font-thin'>UI/UX DESIGNER</p></>} />
-                                <Portocard img='/assets/dw.webp' title='PT. CBL ERP' roles={<><p className='font-thin'>UI/UX DESIGNER</p></>} />
-                                <Portocard img='/assets/dw.webp' title='PT. PLN ERP' roles={<><p className='font-thin'>UI/UX DESIGNER</p></>} />
-                                <Portocard img='/assets/dw.webp' title='IBADAHKU' roles={<><p className='font-thin'>UI/UX DESIGNER</p></>} />
-                            </div>
-                        </div>
-                        <div className='w-full  bg-black md:px-12 px-2 '>
-                            <div className='flex justify-start w-full md:pb-5'>
-                                <h1 className='boldonse-regular text-white text-xl  md:text-5xl '>GET IN TOUCH</h1>
-                            </div>
-                            <div className=' w-full '>
-                                <Contacts />
-                            </div>
-                        </div>
-                    </div>
-
-
-                </div>
-                <div className='h-screen pointer-events-none bottom-0 w-screen flex justify-start items-end md:p-12 p-2 relative'>
-                    <div className='flex md:flex-row flex-col md:gap-5 md:items-end md:pb-0 pb-20'>
-                        <h1 className='boldonse-regular text-white text-4xl  -translate-y-[15px] md:text-8xl'>DAFAZAN</h1>
-                        <div className='flex gap-5 pointer-events-auto'>
-
-                            <a className='  md:text-2xl uppercase' href="">Portfolios</a>
-                            <a className=' md:text-2xl uppercase' href="">About</a>
-                            <a className=' md:text-2xl uppercase' href="">Contact</a>
-                        </div>
-                    </div>
-                </div>
+                ))}
             </div>
-
-
-            <div className=" w-full h-screen ">
-
-                {/* <Parallax  bgImageStyle={{
-    objectFit: 'cover', // Ensures the image covers the area without stretching
-    objectPosition: 'center', // Centers the image
-  }} className=' w-screen bg-cover h-[50vh] p-[5%] flex flex-col justify-center'  bgImage="/assets/bg.webp" strength={200}>
-      <div className=' md:w-full w-full   py-5 flex flex-col justify-between'>
-       </div>
-       </Parallax> */}
-            </div>
-
-        </ReactLenis>
+        </main>
     )
 }
-
-export default HomePage

@@ -1,0 +1,33 @@
+[
+    {
+    "id": 1,
+    "title": "2024 UKMF SATU LAYAR INAUGURATION",
+    "category": "3D GRAPHIC AND VISUAL EFFECT",
+    "type": "3D GRAPHICS",
+    "description": "An exploration of visual storytelling.",
+    "image": "/assets/projects/vis/inu.png",
+    "year": "2025",
+    "url": "https://youtu.be/jYLhUGeuEPY"
+  },
+  {
+    "id": 2,
+    "title": "2026 UKMF SATU LAYAR SINEMA PENDIDIKAN",
+    "category": "3D GRAPHIC AND VISUAL EFFECT",
+    "type": "3D GRAPHICS",
+    "description": "An exploration of visual storytelling.",
+    "image": "/assets/projects/vis/spd.png",
+    "year": "2025",
+    "url": "https://youtu.be/s4rRmdItjpk"
+  },
+  {
+    "id": 3,
+    "title": "UKMF SATU LAYAR VIDEO PROFILE",
+    "category": "3D GRAPHIC AND VISUAL EFFECT",
+    "type": "VISUAL EFFECTS",
+    "description": "An exploration of visual storytelling.",
+    "image": "/assets/projects/vis/vpf.jpg",
+    "year": "2025",
+    "url": "google.com"
+  }
+    
+]

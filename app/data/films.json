@@ -1,0 +1,43 @@
+[
+    {
+    "id": 1,
+    "title": "AKSARA DAN RASA",
+    "category": "SHORT FILM",
+    "type": "GAFFER - EDITOR",
+    "description": "Dikta is a writer who enjoys finding inspiration from the lives of people around him. One day, he notices a cheerful woman who catches his attention. At first, it seems ordinary, but over time, his curiosity turns into attraction. They often meet and grow close. But a few weeks later, Dikta suddenly disappears, leaving behind a big question and an unexpected truth.",
+    "image": "/assets/projects/films/adr.png",
+    "year": "2025",
+    "url": "google.com"
+  },
+  {
+    "id": 2,
+    "title": "A MUSICIAN REQUIEM",
+    "category": "SHORT FILM",
+    "type": "LIGHTING TECHNICIAN",
+    "description": "Jason, an ordinary college student with dreams of becoming an indie musician recognized for his work, is deeply committed to his artistic vision. His idealism, however, is a double-edged sword; it gives him resilience and a strong sense of responsibility toward his craft, yet it also costs him his relationship and his closest friendship. As Jason continues his pursuit, he begins to realize just how difficult it truly is to create music that resonates with many people.",
+    "image": "/assets/projects/films/amr.png",
+    "year": "2025",
+    "url": "google.com"
+  },
+  {
+    "id": 3,
+    "title": "DALAM PELUKAN WAKTU",
+    "category": "SHORT FILM",
+    "type": "GAFFER - EDITOR",
+    "description": "On the day of his daughter’s wedding, Sumarna, a father who has raised Indah on his own since she was a child, is confronted with a moment he never truly prepared himself for: letting go. During the short journey to the venue, silence and small conversations slowly reveal the vulnerability they have kept buried for so long. Through nervousness, gentle laughter, and tears that finally break free, the two come to acknowledge the love that has never faded between them.",
+    "image": "/assets/projects/films/dpw.png",
+    "year": "2025",
+    "url": "google.com"
+  },
+  {
+    "id": 4,
+    "title": "UNSEEN: BEHIND YOUR FEAR",
+    "category": "SHORT FILM",
+    "type": "CINEMATOGRAPHER",
+    "description": "Laras’s life is the portrait of a model daughter: obedient, kind, and always “good” in the eyes of her family and friends. one day, strange and inexplicable disturbances begin to emerge.",
+    "image": "/assets/projects/films/ubyf.png",
+    "year": "2026",
+    "url": "google.com"
+  }
+    
+]
