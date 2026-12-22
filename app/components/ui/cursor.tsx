@@ -2,6 +2,7 @@
 
 import { useRef, useEffect } from 'react'
 
+
 const DEFAULT_LABEL = 'DAFAZAN'   // shown over any card
 const INTERACTIVE = 'a, button, input, textarea, select, [data-no-drag]'
 
