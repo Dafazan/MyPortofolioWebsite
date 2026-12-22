@@ -38,6 +38,47 @@
     "image": "/assets/projects/films/ubyf.png",
     "year": "2026",
     "url": "google.com"
+  },
+    {
+    "id": 5,
+    "title": "ANU LUNTUR",
+    "category": "SHORT FILM",
+    "type": "GAFFER - CAMERA OPERATOR",
+    "description": "Laras’s life is the portrait of a model daughter: obedient, kind, and always “good” in the eyes of her family and friends. one day, strange and inexplicable disturbances begin to emerge.",
+    "image": "/assets/projects/films/ubyf.png",
+    "year": "2026",
+    "url": "google.com"
+  },
+
+    {
+    "id": 6,
+    "title": "JELAJAH KARYA",
+    "category": "SHORT FILM",
+    "type": "DIRECTOR - PPRODUCTION DESIGN - POST PRODUCTION",
+    "description": "JELAJAHI DUNIA DENGAN KARY.",
+    "image": "/assets/projects/films/ubyf.png",
+    "year": "2026",
+    "url": "google.com"
+  },
+    {
+    "id": 7,
+    "title": "MR DARMO THE ESSENTRIC",
+    "category": "SHORT FILM",
+    "type": "EXTRAS",
+    "description": "A group of freshmen history students, who are currently being introduced to university life, expect that college will be as beautiful, comfortable, and straightforward as they imagine. But it’s not that simple, my friend. There exists an anomaly a slick, boomer-era lecturer with a phenomenal background: intelligent yet mischievous, moody, and downright weird. This becomes a challenge for the history students a mix of threat, pressure, entertainment, and amusement for those with different personalities",
+    "image": "/assets/projects/films/ubyf.png",
+    "year": "2025",
+    "url": "google.com"
+  },
+    {
+    "id": 8,
+    "title": "22:00",
+    "category": "SHORT FILM",
+    "type": "CINEMATOGRAPHER",
+    "description": "A teenage girl who experiences terrible terror in her boarding house after having a nightmare, but it was all in a dream. until then she woke up and experienced the same thing as the nightmare",
+    "image": "/assets/projects/films/ubyf.png",
+    "year": "2024",
+    "url": "google.com"
   }
     
 ]
